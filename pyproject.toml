@@ -1,0 +1,12 @@
+[project]
+name = "audiomorph"
+version = "0.1.0"
+description = "audiomorph is a python program which converts an audio into NumPy arrays and let us play with it."
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "librosa>=1.1.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "scipy>=1.18.1",
+]
