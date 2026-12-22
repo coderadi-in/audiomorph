@@ -1,21 +1,27 @@
-import librosa
-import matplotlib.pyplot as plt
-import numpy as np
-import sys
+from __future__ import annotations
 
-# 1. Load the sample audio
-audio_file = sys.argv[1]
-data, sr = librosa.load(audio_file, duration=10)
+from audiomorph import AudioMorph, Utils, AudioBuilder
 
-# 2. Convert to Frequency Domain (Fast Fourier Transform)
-window = np.hanning(len(data))
-spectrum = np.fft.rfft(data * window)
-magnitudes = librosa.amplitude_to_db(np.abs(spectrum), ref=np.max)
-frequency = np.fft.rfftfreq(len(data), d=1/sr)
+engine = AudioMorph()
+engine.load_audio('audio/music.mp3', 30)
+frequencies, magnitudes = engine.load_freq()
+sr, spectrum = engine.sr, engine.spectrum
+mags_copy = magnitudes.copy()
 
-# 3. Create a line chart
-fig, ax = plt.subplots()
-ax.plot(frequency, magnitudes)
-ax.set(xlabel='Frequency (Hz)', ylabel='Magnitude (dB)', title='Frequency Domain')
-ax.grid(True)
-plt.show()
+# # 1. Bass Mask
+# bass_mask = (frequencies >= 20) & (frequencies < 100)
+# mags_copy[bass_mask] += 30
+
+# # 2. Human Voice
+# vocal_mask = (frequencies >= 400) & (frequencies < 3_000)
+# mags_copy[vocal_mask] -= 80
+
+# # 3.  Mud/Low-Mids
+# low_mid_mask = (frequencies >= 100) & (frequencies < 400)
+# mags_copy[low_mid_mask] -= 12
+
+# # 4. Brilliance / Air / Hiss
+# high_mask = frequencies >= 6_000
+# mags_copy[high_mask] -= 40
+
+AudioBuilder.rebuild(frequencies, mags_copy, spectrum, sr)
