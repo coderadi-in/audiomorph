@@ -67,11 +67,11 @@ class Operations(str, Enum):
 def load(
     path: str = typer.Argument(..., help='Path of audio file.'),
     start: str = typer.Option('0', '--start', '-st', help='Start timestamp of the audio.'),
-    end: str = typer.Option('-1', '--duration', '-du', help='Duration of audio spectrum. Use -1 for complete audio file processing.'),
+    duration: str = typer.Option('-1', '--duration', '-du', help='Duration of audio spectrum. Use -1 for complete audio file processing.'),
 ) -> None:
     '''Loads an audio file.'''
 
-    engine.load_audio(path, int(start), int(end))
+    engine.load_audio(path, int(start), int(duration))
     engine.load_freq()
     engine.save_spectrum(AUDIO_FILE)
     AudioBuilder.rebuild(engine.frequencies, engine.magnitudes, engine.spectrum, engine.sr, TEST_FILE)
@@ -111,29 +111,6 @@ def modify(
     console.print(f"(audiomorph WARNING) Executing operation: [{operation.capitalize()} {element.value}] with value {value}.", style=Colors.warning)
     console.print(f"(audiomorph INFO) Modified audio saved in file: '{output_path}")
     
-    
-# engine.load_audio('audio/music.mp3', 30)
-# frequencies, magnitudes = engine.load_freq()
-# sr, spectrum = engine.sr, engine.spectrum
-# mags_copy = magnitudes.copy()
-
-# # 1. Bass Mask
-# bass_mask = (frequencies >= 20) & (frequencies < 100)
-# mags_copy[bass_mask] += 30
-
-# # 2. Human Voice
-# vocal_mask = (frequencies >= 400) & (frequencies < 3_000)
-# mags_copy[vocal_mask] -= 80
-
-# # 3.  Mud/Low-Mids
-# low_mid_mask = (frequencies >= 100) & (frequencies < 400)
-# mags_copy[low_mid_mask] -= 12
-
-# # 4. Brilliance / Air / Hiss
-# high_mask = frequencies >= 6_000
-# mags_copy[high_mask] -= 40
-
-# AudioBuilder.rebuild(frequencies, mags_copy, spectrum, sr)
 
 # ==================================================
 # START
