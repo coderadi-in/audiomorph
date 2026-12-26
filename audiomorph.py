@@ -7,7 +7,8 @@
 from __future__ import annotations
 
 # ? IMPORTS
-from typing import Any, Iterable
+from typing import Any
+from numpy.typing import ArrayLike
 import librosa
 import matplotlib.pyplot as plt
 import numpy as np
@@ -48,7 +49,35 @@ class AudioMorph:
 
         self.data, self.sr = librosa.load(filename, offset=start, duration=duration)
 
-    def load_freq(self, dB_mode: bool = False) -> tuple[Iterable, Iterable]:
+    def save_spectrum(self, filename: str, data: ArrayLike|None = None, sr: int|None = None) -> None:
+        '''
+        Save audio spectrum to the specified file.
+
+        :param filename: Path of file to save the output.
+        :param data: Data to save, if left empty, use saved data.
+        :param sr: Sample rate to save, if left empty, use saved sample rate.
+
+        ### `filename`
+        The `filename` argument must end with `.npy` extension.
+        '''
+
+        np.save(filename, data or self.data)
+        with open('data/sr.txt', 'w') as f:
+            f.write(str(sr) if sr else str(self.sr))
+
+    def load_spectrum(self, filename: str, sr_info: str) -> None:
+        '''
+        Loads audio spectrum from the specified file.
+
+        :param filename: Path of file where spectrum is saved.
+        :param sr_info: Path of file where sample rate is saved.
+        '''
+
+        self.data = np.load(filename)
+        with open(sr_info) as f:
+            self.sr = int(f.read())
+
+    def load_freq(self, dB_mode: bool = False) -> tuple[ArrayLike, ArrayLike]:
         '''
         Load the frequency domain and spectrum from the audio data.
 
@@ -105,10 +134,10 @@ class AudioBuilder:
 
     @staticmethod
     def rebuild(
-        frequencies: Iterable,
-        magnitudes: Iterable,
+        frequencies: ArrayLike,
+        magnitudes: ArrayLike,
         spectrum: Any,
-        sr: int, output: str = 'rebuilt.wav',
+        sr: int, output: str = 'data/rebuilt.wav',
         phase: str = 'auto'
     ):
         '''
